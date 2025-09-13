@@ -1,0 +1,456 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>QA Start Up Bug Tracker</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <canvas id="triangleCanvas" aria-hidden="true"></canvas>
+    <div class="main-tabs">
+        <button class="tab-btn" data-tab="loginWindow">US1.1</button>
+        <button class="tab-btn active" data-tab="mainWindow">US1.2</button>
+        <button class="tab-btn" data-tab="createReportWindow">US1.3</button>
+        <button class="tab-btn" data-tab="createAccountWindow">US1.5</button>
+        <button class="tab-btn" data-tab="removeAccountWindow">US1.6</button>
+        <button class="tab-btn" data-tab="exportWindow">US1.7/1.9</button>
+        <button class="tab-btn" data-tab="findWindow">US1.8</button>
+        <button class="tab-btn" data-tab="editReportWindow">US1.10</button>
+    </div>
+
+    <div id="loginWindow" class="window">
+        <div class="login-container">
+            <div class="login-form">
+                <h2>Welcome to QA Bug Tracker</h2>
+                <p>Enter your credentials to sign in</p>
+
+                <div class="form-group">
+                    <input type="text" id="loginUsername" placeholder="Username">
+                </div>
+
+                <div class="form-group">
+                    <input type="password" id="loginPassword" placeholder="Password">
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <label>
+                        <input type="checkbox" id="keepSignedIn">
+                        Keep me signed in
+                    </label>
+                </div>
+
+                <div class="form-actions">
+                    <button class="login-btn" onclick="login()">Sign In</button>
+                    <button class="cancel-btn" onclick="alert('Operation canceled')">Cancel</button>
+                </div>
+
+                <div class="logo">QA</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="mainWindow" class="window active">
+        <div class="window-frame">
+            <header class="top-bar">
+                <div class="menu">
+                    <div class="menu-item">
+                        ACTIONS
+                        <div class="dropdown">
+                            <button onclick="switchTab('createReportWindow')">Create Report</button>
+                            <button onclick="switchTab('editReportWindow')">Edit Report</button>
+                            <button onclick="exportTable()">Export Report</button>
+                            <button onclick="switchTab('loginWindow')">Sign Out</button>
+                            <button onclick="alert('Exit')">Exit</button>
+                        </div>
+                    </div>
+                    <div class="menu-item">HELP</div>
+                </div>
+                <button class="signout-btn" onclick="switchTab('loginWindow')">Sign Out</button>
+            </header>
+
+            <div class="inner-tabs">
+                <button class="inner-btn active" data-inner="create">Create Report</button>
+                <button class="inner-btn" data-inner="edit">Edit Report</button>
+                <button class="inner-btn" data-inner="find">Find Report</button>
+                <button class="inner-btn" data-inner="export">Export Report</button>
+                <button class="inner-btn" data-inner="admin">Account Administration</button>
+            </div>
+
+            <div class="inner-content active" id="create">
+                <button onclick="switchTab('createReportWindow')" title="Click to Create Report">Create Report</button>
+                <button title="Click to Refresh" onclick="refreshTable()">Refresh</button>
+            </div>
+
+            <div class="inner-content" id="edit">
+                <select id="reportSelectInner" title="Click to select the Report Id">
+                    <option value="">--Select Report--</option>
+                    <option>Bug-101</option>
+                    <option>Bug-102</option>
+                </select>
+                <button title="Click to Open Report" onclick="openInnerReport()">Open</button>
+            </div>
+
+            <div class="inner-content" id="find">
+                <label><input type="radio" name="filter" id="withoutFilter" checked title="Simple mode activation"> Without filter</label>
+                <label><input type="radio" name="filter" id="withFilter" title="Filter mode activation"> With filter</label>
+
+                <div class="filter-section">
+                    <label><input type="checkbox" id="reportIdCheck" disabled title="Check to activate Report Id filter"> Report Id</label>
+                    <select id="reportIdCombo" disabled title="Click to select Report Id">
+                        <option value="">--Select Report--</option>
+                        <option>Bug-101</option>
+                        <option>Bug-102</option>
+                    </select>
+                </div>
+
+                <div class="filter-section">
+                    <label><input type="checkbox" id="severityCheck" disabled title="Check to activate Severity filter"> Severity</label>
+                    <select id="severityCombo" disabled title="Click to select Severity">
+                        <option value="">--Select Severity--</option>
+                        <option>Critical</option>
+                        <option>Major</option>
+                        <option>Medium</option>
+                        <option>Low</option>
+                    </select>
+                </div>
+
+                <div class="filter-section">
+                    <label><input type="checkbox" id="statusCheck" disabled title="Check to activate Status filter"> Status</label>
+                    <select id="statusCombo" disabled title="Click to select Status">
+                        <option value="">--Select Status--</option>
+                        <option>New</option>
+                        <option>In Progress</option>
+                        <option>Fixed</option>
+                        <option>Reopen</option>
+                        <option>Retest</option>
+                        <option>Rejected</option>
+                        <option>Duplicate</option>
+                        <option>Failed Retest</option>
+                    </select>
+                </div>
+
+                <div class="filter-section">
+                    <label><input type="checkbox" id="reporterCheck" disabled title="Check to activate Reporter filter"> Reporter</label>
+                    <select id="reporterCombo" disabled title="Click to select Reporter">
+                        <option value="">--Select Reporter--</option>
+                        <option>TestAdmin</option>
+                        <option>Ivan</option>
+                        <option>Olena</option>
+                    </select>
+                </div>
+
+                <div class="filter-section">
+                    <label><input type="checkbox" id="assigneeCheck" disabled title="Check to activate Assignee filter"> Assignee</label>
+                    <select id="assigneeCombo" disabled title="Click to select Assignee">
+                        <option value="">--Select Assignee--</option>
+                        <option>TestAdmin</option>
+                        <option>Ivan</option>
+                        <option>Olena</option>
+                    </select>
+                </div>
+
+                <div class="filter-section">
+                    <label><input type="checkbox" id="issueTypeCheck" disabled title="Check to activate Issue Type filter"> Issue Type</label>
+                    <select id="issueTypeCombo" disabled title="Click to select Issue Type">
+                        <option value="">--Select Issue Type--</option>
+                        <option>Bug</option>
+                        <option>Task</option>
+                    </select>
+                </div>
+
+                <button id="clearFilterBtn" disabled title="Click to clear filters">Clear Filters</button>
+                <button id="findReportBtn" title="Click to find the report">Find Report</button>
+            </div>
+
+            <div class="inner-content" id="export">
+                <button onclick="exportTable()">Export Report</button>
+            </div>
+
+            <div class="inner-content" id="admin">
+                <button onclick="switchTab('createAccountWindow')">Create Account</button>
+                <button onclick="switchTab('removeAccountWindow')">Remove Account</button>
+                <button onclick="switchTab('loginWindow')">Sign Out</button>
+            </div>
+
+            <div class="table-container">
+                <table id="bugTable">
+                    <thead>
+                        <tr>
+                            <th>Id</th>
+                            <th>Summary</th>
+                            <th>Project</th>
+                            <th>Issue Type</th>
+                            <th>Priority</th>
+                            <th>Affect Version</th>
+                            <th>Fix Version</th>
+                            <th>Reporter</th>
+                            <th>Assignee</th>
+                            <th>Severity</th>
+                            <th>Status</th>
+                            <th>Due Date</th>
+                            <th>Creation Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Bug-101</td>
+                            <td>This is an example</td>
+                            <td>QA_Start_Up</td>
+                            <td>Bug</td>
+                            <td>Major</td>
+                            <td>v0.1</td>
+                            <td>v0.2</td>
+                            <td>TestAdmin</td>
+                            <td>TestAdmin</td>
+                            <td>Major</td>
+                            <td>New</td>
+                            <td>2025-09-20</td>
+                            <td>2025-09-10</td>
+                        </tr>
+                        <tr>
+                            <td>Bug-102</td>
+                            <td>This is an example</td>
+                            <td>Testing_Project</td>
+                            <td>Bug</td>
+                            <td>Major</td>
+                            <td>v0.2</td>
+                            <td>v0.3</td>
+                            <td>TestAdmin</td>
+                            <td>TestAdmin</td>
+                            <td>Medium</td>
+                            <td>In Progress</td>
+                            <td>2025-09-25</td>
+                            <td>2025-09-11</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <footer class="info-blocks">
+                <div>All Reports: <span id="allReports">2</span></div>
+                <div>Shown Reports: <span id="shownReports">2</span></div>
+                <div>Current User: TestAdmin</div>
+            </footer>
+        </div>
+    </div>
+
+    <div id="createAccountWindow" class="window">
+        <div class="window-frame centered">
+            <h2>Create Account</h2>
+
+            <div class="form-group">
+                <label>User Name</label>
+                <input type="text" id="newUserName">
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="newPassword">
+            </div>
+
+            <div class="form-group">
+                <label>Confirm Password</label>
+                <input type="password" id="confirmPassword">
+            </div>
+
+            <div class="form-group">
+                <button onclick="createAccount()">Sign Up</button>
+                <button onclick="switchTab('mainWindow')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="removeAccountWindow" class="window">
+        <div class="window-frame centered">
+            <h2>Remove User Account</h2>
+            <div class="inline-form">
+                <label>User Name:</label>
+                <select id="userSelect">
+                    <option value="">--Select User--</option>
+                    <option>TestAdmin</option>
+                    <option>Ivan</option>
+                    <option>Olena</option>
+                </select>
+                <button id="removeUserBtn" class="action-btn" disabled>Remove</button>
+                <button class="cancel-btn" onclick="switchTab('mainWindow')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="editReportWindow" class="window">
+        <div class="window-frame centered">
+            <h2>Edit Report</h2>
+            <div class="inline-form">
+                <label>Report Id:</label>
+                <select id="reportSelect">
+                    <option value="">--Select Report--</option>
+                    <option>Bug-101</option>
+                    <option>Bug-102</option>
+                </select>
+                <button id="openReportBtn" class="action-btn">Open</button>
+                <button class="cancel-btn" onclick="switchTab('mainWindow')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="exportWindow" class="window">
+        <div class="window-frame">
+            <h2>Export Report (US1.7/1.9)</h2>
+            <div id="exportContent"></div>
+            <button onclick="switchTab('mainWindow')">Close</button>
+        </div>
+    </div>
+
+    <div id="findWindow" class="window">
+        <div class="window-frame">
+            <h2>Find Report (US1.8)</h2>
+            <div id="findContent"></div>
+            <button onclick="switchTab('mainWindow')">Close</button>
+        </div>
+    </div>
+
+    <div id="createReportWindow" class="window">
+        <div class="window-frame">
+            <h2>Create Report</h2>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Details</label>
+                    <textarea rows="4"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Comments</label>
+                    <textarea rows="4"></textarea>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Project</label>
+                    <input type="text">
+                </div>
+
+                <div class="form-group">
+                    <label>Repeater</label>
+                    <input type="text">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Summary</label>
+                    <input type="text">
+                </div>
+
+                <div class="form-group">
+                    <label>Issue Type</label>
+                    <input type="text">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Collectors</label>
+                    <input type="text">
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Name Type</label>
+                    <input type="text">
+                </div>
+
+                <div class="form-group">
+                    <label>Analyser</label>
+                    <input type="text">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Priority</label>
+                    <select>
+                        <option>Low</option>
+                        <option>Medium</option>
+                        <option>High</option>
+                        <option>Critical</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Security</label>
+                    <select>
+                        <option>Public</option>
+                        <option>Private</option>
+                        <option>Confidential</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>All-Cat Version</label>
+                    <input type="text">
+                </div>
+
+                <div class="form-group">
+                    <label>End-to-ended</label>
+                    <input type="text">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>File Version</label>
+                    <input type="text">
+                </div>
+
+                <div class="form-group">
+                    <label>Status</label>
+                    <select>
+                        <option>New</option>
+                        <option>In Progress</option>
+                        <option>Resolved</option>
+                        <option>Closed</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Files</label>
+                    <input type="file">
+                </div>
+
+                <div class="form-group">
+                    <label>Data Data</label>
+                    <input type="text">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>BIGER GASE</label>
+                <input type="text">
+            </div>
+
+            <div class="form-actions">
+                <button onclick="sendReport()">Send Report</button>
+                <button onclick="switchTab('mainWindow')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div>© 2025 | <a href="https://github.com/IrynaMatuliak" target="_blank">Iryna Matuliak</a></div>
+    </footer>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
